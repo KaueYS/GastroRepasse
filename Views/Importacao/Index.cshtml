@@ -1,0 +1,69 @@
+@{ ViewData["Title"] = "Importar Arquivos"; }
+
+<div class="grid-2">
+    <!-- Upload form -->
+    <div class="card">
+        <div class="card-title">📁 Upload de Arquivos</div>
+
+        <form method="post" asp-action="Upload" asp-controller="Importacao" enctype="multipart/form-data" id="uploadForm">
+            <div class="form-group">
+                <label class="form-label">Tipo (para arquivos Excel da clínica)</label>
+                <select name="tipoClinica" class="form-select">
+                    <option value="auto">🔍 Detectar automaticamente</option>
+                    <option value="consultas">🩺 Clínica – Consultas</option>
+                    <option value="exames">🔬 Clínica – Exames / Procedimentos</option>
+                </select>
+            </div>
+
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📂</div>
+                <div class="upload-text">Clique ou arraste os arquivos aqui</div>
+                <div class="upload-sub">Excel (.xlsx, .xls), CSV ou PDF · múltiplos arquivos aceitos</div>
+                <input type="file" id="fileInput" name="arquivos" multiple accept=".xlsx,.xls,.csv,.pdf" style="display:none" />
+            </div>
+
+            <ul class="file-list" id="fileList"></ul>
+            <div id="fileCount" class="text-muted" style="font-size:12px;margin:8px 0 14px;"></div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%">
+                ⬆ Importar Arquivos
+            </button>
+        </form>
+    </div>
+
+    <!-- Instruções -->
+    <div class="card">
+        <div class="card-title">ℹ Instruções de Uso</div>
+
+        <p style="color:var(--text-muted);font-size:13px;line-height:1.7;margin-bottom:16px">
+            Este sistema cruza os procedimentos realizados no consultório com os pagamentos feitos pelas operadoras de saúde.
+        </p>
+
+        <div style="margin-bottom:16px">
+            <div class="badge badge-info" style="margin-bottom:8px;font-size:12px">Arquivos da Clínica (Excel)</div>
+            <ul style="color:var(--text-muted);font-size:13px;padding-left:18px;line-height:1.8">
+                <li>Tabela de <strong>Consultas</strong> exportada do sistema da clínica</li>
+                <li>Tabela de <strong>Exames/Procedimentos</strong> exportada do sistema da clínica</li>
+                <li>Podem ser enviados juntos ou separados</li>
+            </ul>
+        </div>
+
+        <div style="margin-bottom:16px">
+            <div class="badge badge-warning" style="margin-bottom:8px;font-size:12px">Arquivos das Operadoras (CSV)</div>
+            <ul style="color:var(--text-muted);font-size:13px;padding-left:18px;line-height:1.8">
+                <li>Demonstrativo analítico da <strong>UNIMED</strong> (CSV com separador <code>;</code>)</li>
+                <li>Múltiplas operadoras e múltiplos arquivos do mesmo mês são suportados</li>
+                <li>Arquivos duplicados serão automaticamente ignorados</li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="badge badge-danger" style="margin-bottom:8px;font-size:12px">Atenção</div>
+            <ul style="color:var(--text-muted);font-size:13px;padding-left:18px;line-height:1.8">
+                <li>Demonstrativos marcados como "não finalizados" pela operadora serão rejeitados</li>
+                <li>Pacientes com glosa serão listados automaticamente para recurso</li>
+                <li>Procedimentos sem pagamento após 60 dias aparecem no painel de recursos</li>
+            </ul>
+        </div>
+    </div>
+</div>

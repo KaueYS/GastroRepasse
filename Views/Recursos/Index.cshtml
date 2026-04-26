@@ -1,0 +1,144 @@
+@using GastroRepasse.Models
+@{ 
+    ViewData["Title"] = "Recursos / Glosas";
+    var naoPagos = (List<ProcedimentoClinica>)ViewBag.NaoPagos;
+    var glosas = (List<Pagamento>)ViewBag.Glosas;
+    var hoje = (DateTime)ViewBag.Hoje;
+    var ptBR = new System.Globalization.CultureInfo("pt-BR");
+}
+
+<div class="stats-grid" style="margin-bottom:24px">
+    <div class="stat-card danger">
+        <div class="stat-label">Não pagos +60 dias</div>
+        <div class="stat-value">@naoPagos.Count</div>
+        <div class="stat-sub">para cobrança imediata</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-label">Com Glosa</div>
+        <div class="stat-value">@glosas.Count</div>
+        <div class="stat-sub">para recurso junto à operadora</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-label">Valor Glosado Total</div>
+        <div class="stat-value">@glosas.Sum(g => g.Glosa).ToString("C", ptBR)</div>
+        <div class="stat-sub">a recuperar</div>
+    </div>
+</div>
+
+<!-- Não pagos após 60 dias -->
+<div class="card">
+    <div class="card-title">🚨 Procedimentos sem Pagamento após 60 dias</div>
+    @if (!naoPagos.Any())
+    {
+        <div class="empty-state"><div class="empty-icon">✅</div>Nenhuma pendência acima de 60 dias</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Convênio</th>
+                        <th>Tipo</th>
+                        <th>Data do Proc.</th>
+                        <th>Dias sem Pag.</th>
+                        <th>Nº Guia</th>
+                        <th>Situação Clínica</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in naoPagos)
+                    {
+                        var dias = (hoje - p.DataProcedimento).Days;
+                        <tr>
+                            <td><strong>@p.NomePaciente</strong></td>
+                            <td><span class="badge badge-muted">@p.Convenio</span></td>
+                            <td>@(p.TipoAtendimento.Contains("EXAME") ? "Exame" : "Consulta")</td>
+                            <td>@p.DataProcedimento.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="badge @(dias > 120 ? "badge-danger" : "badge-warning")">
+                                    @dias dias
+                                </span>
+                            </td>
+                            <td class="text-muted">@(p.NumeroGuia ?? "—")</td>
+                            <td>
+                                <span class="badge @(p.Situacao == "FINALIZADO" ? "badge-success" : "badge-warning")">
+                                    @(p.Situacao ?? "—")
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Procedimentos" asp-action="Detalhes" asp-route-id="@p.Id"
+                                   class="btn btn-secondary btn-sm">Ver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Glosas -->
+<div class="card mb-0">
+    <div class="card-title">❌ Glosas para Recurso</div>
+    @if (!glosas.Any())
+    {
+        <div class="empty-state"><div class="empty-icon">✅</div>Nenhuma glosa registrada</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Operadora</th>
+                        <th>Procedimento</th>
+                        <th>Data</th>
+                        <th>Nº Guia</th>
+                        <th>Honorário</th>
+                        <th>Valor Glosa</th>
+                        <th>Cód. Glosa</th>
+                        <th>Vínculo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in glosas)
+                    {
+                        <tr>
+                            <td><strong>@g.NomePaciente</strong></td>
+                            <td><span class="badge badge-info">@g.NomeOperadora</span></td>
+                            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="@g.NomeProcedimento">
+                                @g.NomeProcedimento
+                            </td>
+                            <td>@g.DataAtendimento.ToString("dd/MM/yyyy")</td>
+                            <td class="text-muted">@(g.NumeroGuia ?? "—")</td>
+                            <td>@g.Honorario.ToString("C", ptBR)</td>
+                            <td class="text-danger fw-600">@g.Glosa.ToString("C", ptBR)</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(g.CodigoGlosa))
+                                {
+                                    <span class="badge badge-danger">@g.CodigoGlosa</span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td>
+                                @if (g.ProcedimentoClinicaId.HasValue)
+                                {
+                                    <a asp-controller="Procedimentos" asp-action="Detalhes" asp-route-id="@g.ProcedimentoClinicaId"
+                                       class="badge badge-success" style="text-decoration:none">✓</a>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning">Sem match</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,190 @@
+@model GastroRepasse.Models.DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+
+<div class="stats-grid">
+    <div class="stat-card info">
+        <div class="stat-label">Procedimentos Clínica</div>
+        <div class="stat-value">@Model.TotalProcedimentosClinica</div>
+        <div class="stat-sub">agendamentos importados</div>
+    </div>
+    <div class="stat-card info">
+        <div class="stat-label">Registros Operadora</div>
+        <div class="stat-value">@Model.TotalPagamentosOperadora</div>
+        <div class="stat-sub">lançamentos de pagamento</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-label">Honorários Recebidos</div>
+        <div class="stat-value">@Model.TotalHonorarioRecebido.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</div>
+        <div class="stat-sub">total das operadoras</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-label">Total Glosado</div>
+        <div class="stat-value">@Model.TotalGlosas.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</div>
+        <div class="stat-sub">@Model.TotalComGlosa procedimento(s)</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-label">⚠ Não Pagos +60 Dias</div>
+        <div class="stat-value">@Model.TotalNaoPagosApos60Dias</div>
+        <div class="stat-sub">pendências para recurso</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Não pagos após 60 dias -->
+    <div class="card">
+        <div class="card-title">🚨 Pendências acima de 60 dias</div>
+        @if (!Model.NaoPagos60Dias.Any())
+        {
+            <div class="empty-state"><div class="empty-icon">✅</div>Nenhuma pendência acima de 60 dias</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Convênio</th>
+                            <th>Data</th>
+                            <th>Dias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.NaoPagos60Dias.Take(10))
+                        {
+                            <tr>
+                                <td>@item.NomePaciente</td>
+                                <td><span class="badge badge-muted">@item.Convenio</span></td>
+                                <td>@item.DataProcedimento.ToString("dd/MM/yyyy")</td>
+                                <td><span class="badge badge-danger">@item.DiasSemPagamento d</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.NaoPagos60Dias.Count > 10)
+            {
+                <div class="mt-16">
+                    <a asp-controller="Recursos" asp-action="Index" class="btn btn-secondary btn-sm">
+                        Ver todos (@Model.NaoPagos60Dias.Count) →
+                    </a>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Glosas -->
+    <div class="card">
+        <div class="card-title">❌ Glosas para Recurso</div>
+        @if (!Model.ComGlosa.Any())
+        {
+            <div class="empty-state"><div class="empty-icon">✅</div>Nenhuma glosa registrada</div>
+        }
+        else
+        {
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Paciente</th>
+                            <th>Operadora</th>
+                            <th>Valor Glosa</th>
+                            <th>Cód.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var g in Model.ComGlosa.Take(10))
+                        {
+                            <tr>
+                                <td>@g.NomePaciente</td>
+                                <td>@g.NomeOperadora</td>
+                                <td class="text-danger fw-600">@g.ValorGlosa.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</td>
+                                <td><span class="badge badge-warning">@(g.CodigoGlosa ?? "-")</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.ComGlosa.Count > 10)
+            {
+                <div class="mt-16">
+                    <a asp-controller="Recursos" asp-action="Index" class="btn btn-secondary btn-sm">
+                        Ver todas (@Model.ComGlosa.Count) →
+                    </a>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<!-- Resumo por convênio -->
+<div class="card">
+    <div class="card-title">📋 Resumo por Convênio</div>
+    @if (!Model.ResumoConvenios.Any())
+    {
+        <div class="empty-state"><div class="empty-icon">📭</div>Nenhum dado importado ainda</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Convênio</th>
+                        <th>Total</th>
+                        <th>Pagos</th>
+                        <th>Não Pagos</th>
+                        <th>Valor Recebido</th>
+                        <th>% Pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.ResumoConvenios)
+                    {
+                        var pct = r.Total > 0 ? (double)r.Pagos / r.Total * 100 : 0;
+                        <tr>
+                            <td><strong>@r.Convenio</strong></td>
+                            <td>@r.Total</td>
+                            <td><span class="badge badge-success">@r.Pagos</span></td>
+                            <td><span class="badge @(r.NaoPagos > 0 ? "badge-danger" : "badge-muted")">@r.NaoPagos</span></td>
+                            <td>@r.ValorTotal.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</td>
+                            <td>@pct.ToString("0.0")%</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Últimos arquivos importados -->
+<div class="card mb-0">
+    <div class="card-title">📂 Últimas Importações</div>
+    @if (!Model.UltimosArquivos.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            Nenhum arquivo importado ainda.<br/>
+            <a asp-controller="Importacao" asp-action="Index" class="btn btn-primary" style="margin-top:14px">Importar agora</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Arquivo</th><th>Tipo</th><th>Registros</th><th>Importado em</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model.UltimosArquivos)
+                    {
+                        <tr>
+                            <td>@a.NomeArquivo</td>
+                            <td><span class="badge badge-info">@a.Tipo</span></td>
+                            <td>@a.RegistrosImportados</td>
+                            <td class="text-muted">@a.ImportadoEm.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

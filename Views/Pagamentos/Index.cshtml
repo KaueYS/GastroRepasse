@@ -1,0 +1,103 @@
+@using GastroRepasse.Models
+@model List<Pagamento>
+@{ ViewData["Title"] = "Pagamentos das Operadoras"; }
+
+<div class="filter-bar">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group">
+            <label class="form-label">Busca</label>
+            <input name="busca" class="form-control" placeholder="Nome ou nº guia" value="@ViewBag.Busca" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Operadora</label>
+            <select name="operadora" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var op in (List<string?>)ViewBag.Operadoras)
+                {
+                    if (op != null)
+                    {
+                        <option value="@op" selected="@(ViewBag.FiltroOperadora == op)">@op</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Glosas</label>
+            <select name="soGlosas" class="form-select">
+                <option value="">Todos</option>
+                <option value="true" selected="@(ViewBag.SoGlosas == true)">Somente com glosa</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Limpar</a>
+    </form>
+</div>
+
+<div class="card mb-0">
+    <div class="card-title">@ViewBag.Total registro(s)</div>
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><div class="empty-icon">📭</div>Nenhum pagamento encontrado</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Operadora</th>
+                        <th>Procedimento</th>
+                        <th>Data</th>
+                        <th>Honorário</th>
+                        <th>Glosa</th>
+                        <th>Total</th>
+                        <th>Vínculo Clínica</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        <tr>
+                            <td><strong>@p.NomePaciente</strong></td>
+                            <td><span class="badge badge-info">@p.NomeOperadora</span></td>
+                            <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="@p.NomeProcedimento">@p.NomeProcedimento</td>
+                            <td>@p.DataAtendimento.ToString("dd/MM/yyyy")</td>
+                            <td>@p.Honorario.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</td>
+                            <td>
+                                @if (p.TemGlosa)
+                                {
+                                    <span class="badge badge-danger">@p.Glosa.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</span>
+                                }
+                                else { <span class="text-muted">—</span> }
+                            </td>
+                            <td class="fw-600">@p.Total.ToString("C", new System.Globalization.CultureInfo("pt-BR"))</td>
+                            <td>
+                                @if (p.ProcedimentoClinicaId.HasValue)
+                                {
+                                    <a asp-controller="Procedimentos" asp-action="Detalhes" asp-route-id="@p.ProcedimentoClinicaId"
+                                       class="badge badge-success" style="text-decoration:none">✓ Vinculado</a>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning">Sem match</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if ((int)ViewBag.TotalPaginas > 1)
+        {
+            <div class="pagination">
+                @for (int i = 1; i <= (int)ViewBag.TotalPaginas; i++)
+                {
+                    <a href="@Url.Action("Index", new { page = i, operadora = ViewBag.FiltroOperadora, soGlosas = ViewBag.SoGlosas, busca = ViewBag.Busca })"
+                       class="page-btn @(i == (int)ViewBag.PaginaAtual ? "active" : "")">@i</a>
+                }
+            </div>
+        }
+    }
+</div>

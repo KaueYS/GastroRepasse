@@ -1,0 +1,48 @@
+@{ ViewData["Title"] = "Resultado da Importação"; }
+
+<div class="card">
+    <div class="card-title">📋 Resultado do Processamento</div>
+
+    @if (ViewBag.Resultados is List<System.Text.Json.JsonElement> resultados && resultados.Any())
+    {
+        foreach (var r in resultados)
+        {
+            var sucesso = r.GetProperty("Sucesso").GetBoolean();
+            var nome = r.GetProperty("Nome").GetString();
+            var msg = r.GetProperty("Mensagem").GetString();
+            var importados = r.GetProperty("RegistrosImportados").GetInt32();
+            var duplicados = r.GetProperty("RegistrosDuplicados").GetInt32();
+
+            <div class="alert @(sucesso ? "alert-success" : "alert-danger")" style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <strong>@(sucesso ? "✅" : "❌") @nome</strong>
+                        @if (!string.IsNullOrWhiteSpace(msg))
+                        {
+                            <div style="margin-top:4px;font-size:12px">@msg</div>
+                        }
+                    </div>
+                    <div style="text-align:right;font-size:12px">
+                        @if (sucesso)
+                        {
+                            <span>@importados importados</span>
+                        }
+                        @if (duplicados > 0)
+                        {
+                            <div class="text-warning">@duplicados duplicado(s) ignorado(s)</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-warning">Nenhum resultado disponível.</div>
+    }
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+        <a asp-controller="Importacao" asp-action="Index" class="btn btn-secondary">← Importar mais arquivos</a>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">📊 Ver Dashboard</a>
+    </div>
+</div>

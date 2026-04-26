@@ -1,0 +1,67 @@
+@using GastroRepasse.Models
+@model ProcedimentoClinica
+@{ ViewData["Title"] = "Detalhes do Procedimento"; }
+
+<a asp-action="Index" class="btn btn-secondary btn-sm" style="margin-bottom:18px">← Voltar</a>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-title">🏥 Dados do Procedimento</div>
+        <table style="width:100%">
+            <tbody>
+                <tr><td class="text-muted" style="padding:7px 0;width:160px">Paciente</td><td><strong>@Model.NomePaciente</strong></td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Tipo</td><td>@Model.TipoAtendimento</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Convênio</td><td>@Model.Convenio</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Data</td><td>@Model.DataProcedimento.ToString("dd/MM/yyyy")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Hora</td><td>@(Model.Hora?.ToString(@"hh\:mm") ?? "—")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Nº Guia</td><td>@(Model.NumeroGuia ?? "—")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Situação</td><td>@(Model.Situacao ?? "—")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Unidade</td><td>@(Model.Unidade ?? "—")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Solicitante</td><td>@(Model.ProfissionalSolicitante ?? "—")</td></tr>
+                <tr><td class="text-muted" style="padding:7px 0">Arquivo Origem</td><td class="text-muted" style="font-size:12px">@Model.ArquivoOrigem</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-title">💰 Pagamentos Vinculados (@Model.Pagamentos.Count)</div>
+        @if (!Model.Pagamentos.Any())
+        {
+            var dias = (DateTime.Today - Model.DataProcedimento).Days;
+            <div class="alert @(dias > 60 ? "alert-danger" : "alert-warning")">
+                @if (dias > 60)
+                {
+                    <strong>⚠ Sem pagamento registrado há @dias dias</strong>
+                    <div style="font-size:12px;margin-top:4px">Recomendado iniciar recurso de cobrança junto à operadora.</div>
+                }
+                else
+                {
+                    <span>Aguardando repasse da operadora (@dias dias)</span>
+                }
+            </div>
+        }
+        else
+        {
+            foreach (var pg in Model.Pagamentos)
+            {
+                <div style="background:var(--bg-dark);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:10px">
+                    <div style="display:flex;justify-content:space-between">
+                        <strong>@pg.NomeOperadora</strong>
+                        <span class="@(pg.TemGlosa ? "text-danger" : "text-success") fw-600">
+                            @pg.Total.ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+                        </span>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-top:6px">
+                        @pg.NomeProcedimento · @pg.DataAtendimento.ToString("dd/MM/yyyy")
+                    </div>
+                    @if (pg.TemGlosa)
+                    {
+                        <div class="alert alert-danger" style="margin-top:10px;margin-bottom:0;padding:8px 12px">
+                            ❌ Glosa: @pg.Glosa.ToString("C", new System.Globalization.CultureInfo("pt-BR")) — Código @(pg.CodigoGlosa ?? "s/n")
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – GastroRepasse</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <span class="brand-icon">⚕</span>
+            <div>
+                <div class="brand-name">GastroRepasse</div>
+                <div class="brand-sub">Gastrocentro</div>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                <span class="nav-icon">📊</span> Dashboard
+            </a></li>
+            <li><a asp-controller="Importacao" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Importacao" ? "active" : "")">
+                <span class="nav-icon">📁</span> Importar Arquivos
+            </a></li>
+            <li><a asp-controller="Procedimentos" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Procedimentos" ? "active" : "")">
+                <span class="nav-icon">🏥</span> Procedimentos
+            </a></li>
+            <li><a asp-controller="Pagamentos" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Pagamentos" ? "active" : "")">
+                <span class="nav-icon">💰</span> Pagamentos
+            </a></li>
+            <li class="nav-separator"></li>
+            <li><a asp-controller="Recursos" asp-action="Index" class="nav-link nav-alert @(ViewContext.RouteData.Values["controller"]?.ToString() == "Recursos" ? "active" : "")">
+                <span class="nav-icon">⚠️</span> Recursos / Glosas
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="sidebar-date">@DateTime.Today.ToString("dd/MM/yyyy")</div>
+            <div class="sidebar-user">Dr. Kaue Yorinori Souza</div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="topbar">
+            <h1 class="page-title">@ViewData["Title"]</h1>
+        </div>
+        <div class="content-area">
+            @RenderBody()
+        </div>
+    </main>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

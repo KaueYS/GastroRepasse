@@ -1,0 +1,114 @@
+@using GastroRepasse.Models
+@model List<ProcedimentoClinica>
+@{ ViewData["Title"] = "Procedimentos da Clínica"; }
+
+<div class="filter-bar">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group">
+            <label class="form-label">Busca</label>
+            <input name="busca" class="form-control" placeholder="Nome ou nº guia" value="@ViewBag.Busca" />
+        </div>
+        <div class="form-group">
+            <label class="form-label">Convênio</label>
+            <select name="convenio" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var c in (List<string>)ViewBag.Convenios)
+                {
+                    <option value="@c" selected="@(ViewBag.FiltroConvenio == c)">@c</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Tipo</label>
+            <select name="tipo" class="form-select">
+                <option value="">Todos</option>
+                <option value="CONSULTA" selected="@(ViewBag.FiltroTipo == "CONSULTA")">Consulta</option>
+                <option value="EXAMES" selected="@(ViewBag.FiltroTipo == "EXAMES")">Exames</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Limpar</a>
+    </form>
+</div>
+
+<div class="card mb-0">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title mb-0">@ViewBag.Total registro(s)</div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-state"><div class="empty-icon">📭</div>Nenhum procedimento encontrado</div>
+    }
+    else
+    {
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th>Tipo</th>
+                        <th>Convênio</th>
+                        <th>Data</th>
+                        <th>Nº Guia</th>
+                        <th>Situação</th>
+                        <th>Pagamento</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var pago = p.Pagamentos.Any();
+                        var diasSem = (DateTime.Today - p.DataProcedimento).Days;
+                        <tr>
+                            <td><strong>@p.NomePaciente</strong></td>
+                            <td>
+                                <span class="badge @(p.TipoAtendimento.Contains("EXAME") ? "badge-info" : "badge-muted")">
+                                    @(p.TipoAtendimento.Contains("EXAME") ? "Exame" : "Consulta")
+                                </span>
+                            </td>
+                            <td>@p.Convenio</td>
+                            <td>@p.DataProcedimento.ToString("dd/MM/yyyy")</td>
+                            <td class="text-muted">@(p.NumeroGuia ?? "—")</td>
+                            <td>
+                                <span class="badge @(p.Situacao == "FINALIZADO" ? "badge-success" : "badge-warning")">
+                                    @(p.Situacao ?? "—")
+                                </span>
+                            </td>
+                            <td>
+                                @if (pago)
+                                {
+                                    <span class="badge badge-success">✓ Pago</span>
+                                }
+                                else if (diasSem > 60)
+                                {
+                                    <span class="badge badge-danger">⚠ +@diasSem d</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-warning">Aguardando</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Detalhes" asp-route-id="@p.Id" class="btn btn-secondary btn-sm">Ver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        @if ((int)ViewBag.TotalPaginas > 1)
+        {
+            <div class="pagination">
+                @for (int i = 1; i <= (int)ViewBag.TotalPaginas; i++)
+                {
+                    <a href="@Url.Action("Index", new { page = i, convenio = ViewBag.FiltroConvenio, tipo = ViewBag.FiltroTipo, busca = ViewBag.Busca })"
+                       class="page-btn @(i == (int)ViewBag.PaginaAtual ? "active" : "")">@i</a>
+                }
+            </div>
+        }
+    }
+</div>
